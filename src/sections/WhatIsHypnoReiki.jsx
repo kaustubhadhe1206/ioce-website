@@ -6,7 +6,7 @@ import { VIDEO_ASSETS } from '../lib/videoAssets.js';
 export default function WhatIsHypnoReiki() {
   return (
     <section id="what-is-hypnoreiki" className="section video-section" aria-labelledby="hypnoreiki-heading">
-      <LazyVideo asset={VIDEO_ASSETS.whatIsHypnoReiki} mode="background" aria-hidden="true" />
+      <LazyVideo asset={VIDEO_ASSETS.whatIsHypnoReikiBg} mode="background" aria-hidden="true" />
       <div className="section-scrim" aria-hidden="true" />
 
       <div className="container section-content narrow-content">

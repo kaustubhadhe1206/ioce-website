@@ -18,7 +18,7 @@ const SESSION_QUALITIES = ['Private', 'Confidential', 'Professional', 'Online Se
 export default function WhyChooseIoce() {
   return (
     <section id="why-choose-ioce" className="section video-section" aria-labelledby="why-ioce-heading">
-      <LazyVideo asset={VIDEO_ASSETS.whyTrustIoce} mode="background" aria-hidden="true" />
+      <LazyVideo asset={VIDEO_ASSETS.whyTrustIoceBg} mode="background" aria-hidden="true" />
       <div className="section-scrim" aria-hidden="true" />
 
       <div className="container section-content">

@@ -1,7 +1,7 @@
 /**
- * Filenames expected in the Supabase `videos` bucket.
- * Keep in sync with /videos-for-supabase-upload at the project root —
- * upload those files under these exact names.
+ * Filenames expected at VITE_VIDEO_BASE_URL (or the Supabase `videos`
+ * bucket). Upload the compressed files from /videos-web at the project
+ * root under these exact names.
  */
 export const VIDEO_ASSETS = {
   heroLoop: 'hero-bg-loop.mp4',
@@ -9,6 +9,14 @@ export const VIDEO_ASSETS = {
   invisibleBarrier: 'repeating-the-same-patterns.mp4',
   whatIsHypnoReiki: 'what-is-hypnoreiki.mp4',
   whyTrustIoce: 'why-trust-ioce.mp4',
+
+  // Silent, lighter copies of the three videos above, for the section
+  // backgrounds. They play muted for every visitor who scrolls past, so
+  // the full versions with sound load only on "Watch Video".
+  invisibleBarrierBg: 'repeating-the-same-patterns-bg.mp4',
+  whatIsHypnoReikiBg: 'what-is-hypnoreiki-bg.mp4',
+  whyTrustIoceBg: 'why-trust-ioce-bg.mp4',
+
   testimonialRahul: 'testimonial-rahul.mp4',
   testimonialShweta: 'testimonial-shweta.mp4',
   testimonialRajesh: 'testimonial-rajesh.mp4',

@@ -6,6 +6,8 @@ dist
 # Large raw video assets — not part of the deployed site (hosted on Supabase instead)
 videos/
 videos-for-supabase-upload/
+videos-web/
+Issue Vids/
 *.zip
 
 # Local Netlify folder

@@ -6,7 +6,7 @@ import { VIDEO_ASSETS } from '../lib/videoAssets.js';
 export default function InvisibleBarrier() {
   return (
     <section className="section video-section" aria-labelledby="invisible-barrier-heading">
-      <LazyVideo asset={VIDEO_ASSETS.invisibleBarrier} mode="background" aria-hidden="true" />
+      <LazyVideo asset={VIDEO_ASSETS.invisibleBarrierBg} mode="background" aria-hidden="true" />
       <div className="section-scrim" aria-hidden="true" />
 
       <div className="container section-content narrow-content">
