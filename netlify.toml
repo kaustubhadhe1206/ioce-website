@@ -7,6 +7,12 @@ functions = "netlify/functions"
 command = "npm run dev"
 targetPort = 5173
 port = 8888
+# Look for static files in public/, not the build output. If dist/client
+# exists from a local `npm run build`, netlify dev finds index.html there
+# and the catch-all redirect below rewrites every script request
+# (/src/main.jsx, /@vite/client) to it, which leaves a blank page.
+# Vite's dev server already handles the SPA fallback by itself.
+publish = "public"
 
 [[redirects]]
 from = "/*"
