@@ -6,6 +6,7 @@ import PlanStep from './PlanStep.jsx';
 import ScheduleStep from './ScheduleStep.jsx';
 import ConsultationSummary from './ConsultationSummary.jsx';
 import PaymentStep from './PaymentStep.jsx';
+import { newMetaEventId, trackMetaCustomEvent, trackMetaEvent } from '../../lib/metaPixel.js';
 
 const STEPS = { FORM: 'form', PLAN: 'plan', SCHEDULE: 'schedule', SUMMARY: 'summary', PAYMENT: 'payment' };
 
@@ -18,6 +19,10 @@ export default function BookingFlow() {
   // creating a new one.
   const [leadRecord, setLeadRecord] = useState(null);
   const [isConfirmingFreePlan, setIsConfirmingFreePlan] = useState(false);
+  // One ID per booking attempt, shared by the browser pixel's Lead/Purchase
+  // events and the server's Conversions API copies, so Meta counts the
+  // booking once even when it receives both.
+  const [metaEventId, setMetaEventId] = useState(null);
   const navigate = useNavigate();
 
   const sectionRef = useRef(null);
@@ -44,7 +49,9 @@ export default function BookingFlow() {
   const handleFormSubmit = (values) => {
     setLead(values);
     setLeadRecord(null);
+    setMetaEventId(newMetaEventId());
     setStep(STEPS.PLAN);
+    trackMetaCustomEvent('ConsultationFormSubmitted', { city: values.city, consultation_mode: values.consultationMode });
 
     // Fire-and-forget: capture the funnel entry immediately rather than
     // waiting for scheduling/payment to complete, so drop-offs still show
@@ -81,7 +88,17 @@ export default function BookingFlow() {
     }
   };
 
+  // Fired once the booking is complete, right before the thank-you page.
+  // Lead is the event the Instagram ad optimises for; Purchase is added
+  // only when money actually changed hands.
+  const trackBookingComplete = (paid) => {
+    const params = { content_name: plan?.label, currency: 'INR', value: paid ? (plan?.feePaise || 0) / 100 : 0 };
+    trackMetaEvent('Lead', params, metaEventId);
+    if (paid) trackMetaEvent('Purchase', params, `${metaEventId}-purchase`);
+  };
+
   const handlePaymentSuccess = ({ paid, notifications }) => {
+    trackBookingComplete(paid);
     navigate('/thank-you', { state: { lead, paid, notifications } });
   };
 
@@ -99,11 +116,13 @@ export default function BookingFlow() {
         leadId: leadRecord?.leadId,
         rowNumber: leadRecord?.rowNumber,
         reason: 'free_plan',
+        metaEventId,
       }),
     })
       .then((res) => res.json())
       .catch(() => ({ saved: false }));
     setIsConfirmingFreePlan(false);
+    trackBookingComplete(false);
     navigate('/thank-you', { state: { lead, paid: false, notifications: result.notifications } });
   };
 
@@ -154,6 +173,8 @@ export default function BookingFlow() {
               <PaymentStep
                 lead={lead}
                 leadRecord={leadRecord}
+                plan={plan}
+                metaEventId={metaEventId}
                 onBack={() => setStep(STEPS.SUMMARY)}
                 onSuccess={handlePaymentSuccess}
               />

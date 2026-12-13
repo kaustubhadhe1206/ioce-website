@@ -10,7 +10,7 @@ const STATUS = {
   ERROR: 'error',
 };
 
-export default function PaymentStep({ lead, leadRecord, onBack, onSuccess }) {
+export default function PaymentStep({ lead, leadRecord, plan, metaEventId, onBack, onSuccess }) {
   const [status, setStatus] = useState(STATUS.CHECKING);
   const [errorMessage, setErrorMessage] = useState('');
   const [fallbackMessage, setFallbackMessage] = useState('');
@@ -83,6 +83,8 @@ export default function PaymentStep({ lead, leadRecord, onBack, onSuccess }) {
               lead,
               leadId: leadRecord?.leadId,
               rowNumber: leadRecord?.rowNumber,
+              planLabel: plan?.label,
+              metaEventId,
             }),
           }).then((res) => res.json());
 
@@ -111,7 +113,12 @@ export default function PaymentStep({ lead, leadRecord, onBack, onSuccess }) {
     const result = await fetch('/.netlify/functions/submit-lead', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lead, leadId: leadRecord?.leadId, rowNumber: leadRecord?.rowNumber }),
+      body: JSON.stringify({
+        lead: { ...lead, plan: plan?.label },
+        leadId: leadRecord?.leadId,
+        rowNumber: leadRecord?.rowNumber,
+        metaEventId,
+      }),
     })
       .then((res) => res.json())
       .catch(() => ({ saved: false }));

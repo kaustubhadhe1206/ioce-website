@@ -1,6 +1,7 @@
 import { jsonResponse, methodNotAllowed } from './_lib/response.mjs';
 import { sendConfirmationEmail, sendAdminNotification, sendWhatsappConfirmation } from './_lib/notify.mjs';
 import { updateLeadRow } from './_lib/sheetsClient.mjs';
+import { sendMetaConversions } from './_lib/metaCapi.mjs';
 
 /**
  * Confirms a lead without going through Razorpay. Two distinct callers
@@ -14,12 +15,12 @@ import { updateLeadRow } from './_lib/sheetsClient.mjs';
 export const handler = async (event) => {
   if (event.httpMethod !== 'POST') return methodNotAllowed();
 
-  const { lead, leadId, rowNumber, reason } = JSON.parse(event.body || '{}');
+  const { lead, leadId, rowNumber, reason, metaEventId } = JSON.parse(event.body || '{}');
   const paymentInfo = {
     status: reason === 'free_plan' ? 'not_required (15-min free plan)' : 'reserved_pending_payment_setup',
   };
 
-  const [emailResult, adminResult, whatsappResult, sheetsResult] = await Promise.all([
+  const [emailResult, adminResult, whatsappResult, sheetsResult, metaResult] = await Promise.all([
     sendConfirmationEmail(lead).catch((err) => ({ sent: false, reason: err.message })),
     sendAdminNotification(lead, paymentInfo).catch((err) => ({ sent: false, reason: err.message })),
     sendWhatsappConfirmation(lead).catch((err) => ({ sent: false, reason: err.message })),
@@ -28,10 +29,17 @@ export const handler = async (event) => {
       rowNumber,
       updates: { paymentStatus: paymentInfo.status },
     }).catch((err) => ({ sent: false, reason: err.message })),
+    // Server-side copy of the browser pixel's Lead event (same event ID).
+    sendMetaConversions({
+      events: [{ name: 'Lead', id: metaEventId, customData: { content_name: lead?.plan, currency: 'INR', value: 0 } }],
+      lead,
+      request: event,
+    }).catch((err) => ({ sent: false, reason: err.message })),
   ]);
 
   return jsonResponse(200, {
     saved: true,
     notifications: { email: emailResult, admin: adminResult, whatsapp: whatsappResult, crm: sheetsResult },
+    meta: metaResult,
   });
 };

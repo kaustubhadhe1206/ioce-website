@@ -26,6 +26,18 @@ export function getWhatsappConfig() {
   return { configured: Boolean(token && phoneNumberId), token, phoneNumberId };
 }
 
+export function getMetaConfig() {
+  // Same Pixel ID the browser uses. Netlify exposes VITE_ variables to
+  // functions too, so one variable is enough.
+  const pixelId = process.env.META_PIXEL_ID || process.env.VITE_META_PIXEL_ID;
+  const accessToken = process.env.META_CAPI_ACCESS_TOKEN;
+  // Optional: set while testing to see server events in Events Manager's
+  // "Test events" tab. Remove it once live.
+  const testEventCode = process.env.META_CAPI_TEST_EVENT_CODE;
+  const apiVersion = process.env.META_GRAPH_API_VERSION || 'v24.0';
+  return { configured: Boolean(pixelId && accessToken), pixelId, accessToken, testEventCode, apiVersion };
+}
+
 export function getSheetsConfig() {
   const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
   const privateKey = process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY;

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
+import { trackMetaEvent } from '../../lib/metaPixel.js';
 
 // Duration is locked by which Calendly *event type* the visitor lands on —
 // each one is configured in Calendly's own dashboard with a single fixed
@@ -85,6 +86,7 @@ export default function ScheduleStep({ lead, plan, leadRecord, onBack, onContinu
     const onMessage = (e) => {
       if (e.data?.event !== 'calendly.event_scheduled') return;
       setIsScheduled(true);
+      trackMetaEvent('Schedule', { content_name: plan?.label });
 
       if (leadRecord?.leadId) {
         fetch('/.netlify/functions/update-lead', {
@@ -100,7 +102,7 @@ export default function ScheduleStep({ lead, plan, leadRecord, onBack, onContinu
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [calendlyUrl, leadRecord, planCalendlyUrl]);
+  }, [calendlyUrl, leadRecord, plan, planCalendlyUrl]);
 
   const googleCalendarUrl = useMemo(() => {
     const text = encodeURIComponent('IOCE Consultation with Grand Master Prashant');
