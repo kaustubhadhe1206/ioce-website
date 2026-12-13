@@ -58,6 +58,29 @@
   transform: scale(1.05);
 }
 
+/* Phones: with the label on the same line, its nowrap text takes most of
+   the width and the three logos get squeezed to ~17px. Stack the label
+   above the logos instead so they can be shown at a readable size. */
+@media (max-width: 640px) {
+  .accreditation-bar__inner {
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.45rem var(--space-sm) calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .accreditation-bar__label {
+    font-size: 0.65rem;
+  }
+
+  .accreditation-bar__list {
+    gap: 1.5rem;
+  }
+
+  .accreditation-bar__list img {
+    height: 56px;
+  }
+}
+
 /* The content column is centered with a 1180px max-width, but it still
    fills almost the entire viewport at anything under ~1400px — so there's
    no real empty margin on the left edge for a side panel to sit in without
